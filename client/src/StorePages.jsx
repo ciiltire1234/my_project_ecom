@@ -1,8 +1,19 @@
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import ProductCard from './ProductCard';
 import { contactInfo } from './contactInfo';
-import { mediaUrl } from './store-utils';
+import { mediaUrl, unitPrice } from './store-utils';
 import { useStore } from './store-context';
+
+function getPriceGroup(products, group) {
+    if (!['highest', 'middle', 'lowest'].includes(group)) return products;
+
+    const ascending = [...products].sort((a, b) => unitPrice(a) - unitPrice(b));
+    if (group === 'lowest') return ascending.slice(0, 3);
+    if (group === 'highest') return ascending.reverse().slice(0, 3);
+
+    const start = Math.max(0, Math.floor((ascending.length - 3) / 2));
+    return ascending.slice(start, start + 3);
+}
 
 function ProductGrid({ products }) {
     const { addToCart } = useStore();
@@ -25,9 +36,9 @@ export function HomePage() {
                 </video>
                 <div className="hero-overlay" />
                 <div className="hero-copy">
-                    <p className="eyebrow">Technology for every day</p>
-                    <h1>Find the tech that moves you.</h1>
-                    <p>Discover dependable electronics and everyday essentials, all in one place.</p>
+                    <p className="eyebrow">Your World. Your Technology.</p>
+                    <h1>Everything You Need, All in One Place.</h1>
+                    <p>Shop the latest gadgets, electronics, and accessories with quality you can trust and technology you will love.</p>
                     <div className="hero-actions">
                         <Link className="button button-light" to="/products">Shop Products</Link>
                         <Link className="button button-outline" to="/about">Our Story</Link>
@@ -57,6 +68,15 @@ export function HomePage() {
 
 export function ProductsPage() {
     const { products, productsError, productsLoading } = useStore();
+    const [searchParams] = useSearchParams();
+    const priceGroup = searchParams.get('price');
+    const visibleProducts = getPriceGroup(products, priceGroup);
+    const heading = {
+        highest: '3 Highest-Priced Products',
+        middle: '3 Mid-Priced Products',
+        lowest: '3 Lowest-Priced Products',
+    }[priceGroup] || 'All Products';
+
     return (
         <main className="page-content">
             <section className="products-banner" style={{ backgroundImage: `linear-gradient(90deg, rgb(15 39 27 / 82%), rgb(15 39 27 / 15%)), url("${mediaUrl('banner.jpg')}")` }}>
@@ -68,16 +88,16 @@ export function ProductsPage() {
                 <div className="section-heading">
                     <div>
                         <p className="eyebrow">The full collection</p>
-                        <h2>All Products</h2>
+                        <h2>{heading}</h2>
                     </div>
-                    <span>{products.length} products</span>
+                    <span>{visibleProducts.length} products</span>
                 </div>
                 {productsLoading
                     ? <p className="notice">Loading products…</p>
                     : productsError
                     ? <p className="notice error">{productsError}</p>
-                    : products.length
-                        ? <ProductGrid products={products} />
+                    : visibleProducts.length
+                        ? <ProductGrid products={visibleProducts} />
                         : <p className="notice">No products are available right now.</p>}
             </section>
         </main>

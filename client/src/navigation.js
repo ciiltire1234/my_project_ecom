@@ -1,5 +1,5 @@
 export const customNavLinks = [
-    { label: 'Custom Link 1', href: '/products' },
-    { label: 'Custom Link 2', href: '/about' },
-    { label: 'Custom Link 3', href: '/contact' },
+    { label: 'Custom Link 1 ',href: '/products?price=highest' },
+    { label: 'Custom Link 2 ', href: '/products?price=middle' },
+    { label: 'Custom Link 3', href: '/products?price=lowest' },
 ];
