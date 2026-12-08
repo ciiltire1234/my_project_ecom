@@ -50,7 +50,7 @@ export function AccountPage() {
                         </label>
                     )}
                     <label>Password
-                        <input required type="password" minLength="5" maxLength="72" autoComplete={mode === 'register' ? 'new-password' : 'current-password'} value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} />
+                        <input required type="password" minLength={mode === 'register' ? 12 : 1} maxLength="72" autoComplete={mode === 'register' ? 'new-password' : 'current-password'} value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} />
                     </label>
                     {message && <p className="form-message error" role="alert">{message}</p>}
                     <button className="button button-primary full-width" disabled={busy}>

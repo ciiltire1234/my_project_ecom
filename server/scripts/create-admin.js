@@ -2,6 +2,7 @@ require('dotenv').config();
 
 const bcrypt = require('bcryptjs');
 const mysql = require('mysql2/promise');
+const { isValidPassword } = require('../auth');
 
 async function createAdmin() {
     const username = process.env.ADMIN_USERNAME?.trim().toLowerCase();
@@ -9,8 +10,8 @@ async function createAdmin() {
     if (!username || !/^[a-z0-9._-]{3,80}$/i.test(username)) {
         throw new Error('Set ADMIN_USERNAME to a 3–80 character username.');
     }
-    if (!password || password.length < 12 || password.length > 72) {
-        throw new Error('Set ADMIN_PASSWORD to a password between 12 and 72 characters.');
+    if (!isValidPassword(password)) {
+        throw new Error('Set ADMIN_PASSWORD to at least 12 characters and no more than 72 UTF-8 bytes.');
     }
     if (!Object.prototype.hasOwnProperty.call(process.env, 'DB_PASSWORD')) {
         throw new Error('Set DB_PASSWORD in server/.env first.');

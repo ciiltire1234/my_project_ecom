@@ -3,6 +3,15 @@ const jwt = require('jsonwebtoken');
 const { HttpError } = require('./errors');
 
 const PASSWORD_ROUNDS = 12;
+const JWT_ISSUER = 'my-project-ecom';
+const JWT_AUDIENCE = 'my-project-ecom-client';
+const BCRYPT_MAX_PASSWORD_BYTES = 72;
+
+function isValidPassword(password, minimumCharacters = 12) {
+    return typeof password === 'string' &&
+        Array.from(password).length >= minimumCharacters &&
+        Buffer.byteLength(password, 'utf8') <= BCRYPT_MAX_PASSWORD_BYTES;
+}
 
 function createAuthService(db, secret) {
     if (!secret || secret.length < 32 || secret.includes('replace_with')) {
@@ -10,11 +19,27 @@ function createAuthService(db, secret) {
     }
 
     function createToken(user) {
-        return jwt.sign({ sub: String(user.id) }, secret, { expiresIn: '1h' });
+        return jwt.sign(
+            { sub: String(user.id) },
+            secret,
+            {
+                algorithm: 'HS256',
+                audience: JWT_AUDIENCE,
+                expiresIn: '1h',
+                issuer: JWT_ISSUER,
+            },
+        );
     }
 
     return {
         async register({ name, username, email, password }) {
+            if (!isValidPassword(password)) {
+                throw new HttpError(
+                    400,
+                    'Password must be at least 12 characters and no more than 72 UTF-8 bytes.',
+                    'INVALID_PASSWORD',
+                );
+            }
             const passwordHash = await bcrypt.hash(password, PASSWORD_ROUNDS);
             try {
                 const [result] = await db.execute(
@@ -32,6 +57,9 @@ function createAuthService(db, secret) {
         },
 
         async login({ username, password }) {
+            if (!isValidPassword(password, 1)) {
+                throw new HttpError(400, 'Enter a valid email or username and password.', 'INVALID_LOGIN');
+            }
             const [rows] = await db.execute(
                 `SELECT u.id, u.name, u.email, u.password_hash,
                         EXISTS (SELECT 1 FROM ecom_admins a WHERE a.user_id = u.id) AS is_admin
@@ -56,7 +84,11 @@ function createAuthService(db, secret) {
         async userForToken(token) {
             let payload;
             try {
-                payload = jwt.verify(token, secret);
+                payload = jwt.verify(token, secret, {
+                    algorithms: ['HS256'],
+                    audience: JWT_AUDIENCE,
+                    issuer: JWT_ISSUER,
+                });
             } catch {
                 throw new HttpError(401, 'Your session has expired. Please sign in again.', 'INVALID_TOKEN');
             }
@@ -75,4 +107,4 @@ function createAuthService(db, secret) {
     };
 }
 
-module.exports = { createAuthService };
+module.exports = { createAuthService, isValidPassword };
