@@ -210,6 +210,23 @@ test('registration rejects passwords shorter than five characters', async () => 
     assert.equal(capturedRegistration, undefined);
 });
 
+test('registration rejects passwords over bcrypt’s UTF-8 byte limit', async () => {
+    capturedRegistration = undefined;
+    const response = await fetch(`${baseUrl}/api/auth/register`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+            name: 'Test User',
+            username: 'testuser',
+            email: 'test@example.com',
+            password: '😀'.repeat(19),
+        }),
+    });
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).code, 'INVALID_PASSWORD');
+    assert.equal(capturedRegistration, undefined);
+});
+
 test('checkout rejects unauthenticated requests', async () => {
     const response = await fetch(`${baseUrl}/api/orders`, {
         method: 'POST',
@@ -371,4 +388,37 @@ test('admin product endpoint rejects unsafe image paths', async () => {
     });
     assert.equal(response.status, 400);
     assert.equal((await response.json()).code, 'INVALID_IMAGE');
+});
+
+test('login requests are rate limited', async () => {
+    let response;
+    for (let attempt = 0; attempt < 11; attempt += 1) {
+        response = await fetch(`${baseUrl}/api/auth/login`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ username: 'testuser', password: 'a-strong-password' }),
+        });
+        if (response.status === 429) break;
+    }
+    assert.equal(response.status, 429);
+    assert.equal((await response.json()).code, 'RATE_LIMITED');
+});
+
+test('registration requests are rate limited', async () => {
+    let response;
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+        response = await fetch(`${baseUrl}/api/auth/register`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({
+                name: 'Test User',
+                username: 'testuser',
+                email: 'test@example.com',
+                password: 'a-strong-password',
+            }),
+        });
+        if (response.status === 429) break;
+    }
+    assert.equal(response.status, 429);
+    assert.equal((await response.json()).code, 'RATE_LIMITED');
 });

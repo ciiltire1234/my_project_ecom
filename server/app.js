@@ -4,7 +4,24 @@ const fs = require('fs');
 const path = require('path');
 const { randomUUID } = require('crypto');
 const multer = require('multer');
+const { rateLimit } = require('express-rate-limit');
 const { HttpError } = require('./errors');
+const { isValidPassword } = require('./auth');
+
+const loginRateLimit = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { message: 'Too many sign-in attempts. Please try again later.', code: 'RATE_LIMITED' },
+});
+const registrationRateLimit = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    limit: 5,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { message: 'Too many registration attempts. Please try again later.', code: 'RATE_LIMITED' },
+});
 
 const productImageUpload = multer({
     storage: multer.memoryStorage(),
@@ -192,7 +209,7 @@ function createApp({ db, authService, orderService, allowedOrigins = ['http://lo
         res.status(204).end();
     });
 
-    app.post('/api/auth/register', async (req, res) => {
+    app.post('/api/auth/register', registrationRateLimit, async (req, res) => {
         const { name, username, email, password } = req.body || {};
         const cleanName = typeof name === 'string' ? name.trim() : '';
         const cleanUsername = typeof username === 'string' ? username.trim().toLowerCase() : '';
@@ -206,8 +223,12 @@ function createApp({ db, authService, orderService, allowedOrigins = ['http://lo
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) || cleanEmail.length > 254) {
             throw new HttpError(400, 'Enter a valid email address.', 'INVALID_EMAIL');
         }
-        if (typeof password !== 'string' || password.length < 5 || password.length > 72) {
-            throw new HttpError(400, 'Password must be between 5 and 72 characters.', 'INVALID_PASSWORD');
+        if (!isValidPassword(password)) {
+            throw new HttpError(
+                400,
+                'Password must be at least 5 characters and no more than 72 UTF-8 bytes.',
+                'INVALID_PASSWORD',
+            );
         }
 
         const result = await authService.register({
@@ -219,10 +240,10 @@ function createApp({ db, authService, orderService, allowedOrigins = ['http://lo
         res.status(201).json(result);
     });
 
-    app.post('/api/auth/login', async (req, res) => {
+    app.post('/api/auth/login', loginRateLimit, async (req, res) => {
         const { username, password } = req.body || {};
         const cleanUsername = typeof username === 'string' ? username.trim().toLowerCase() : '';
-        if (!/^[a-z0-9._-]{3,80}$/i.test(cleanUsername) || typeof password !== 'string' || !password || password.length > 72) {
+        if (!/^[a-z0-9._-]{3,80}$/i.test(cleanUsername) || !isValidPassword(password, 1)) {
             throw new HttpError(400, 'Enter a valid username and password.', 'INVALID_LOGIN');
         }
         res.json(await authService.login({ username: cleanUsername, password }));
