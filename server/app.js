@@ -226,7 +226,7 @@ function createApp({ db, authService, orderService, allowedOrigins = ['http://lo
         if (!isValidPassword(password)) {
             throw new HttpError(
                 400,
-                'Password must be at least 12 characters and no more than 72 UTF-8 bytes.',
+                'Password must be at least 5 characters and no more than 72 UTF-8 bytes.',
                 'INVALID_PASSWORD',
             );
         }

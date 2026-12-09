@@ -7,7 +7,7 @@ const JWT_ISSUER = 'my-project-ecom';
 const JWT_AUDIENCE = 'my-project-ecom-client';
 const BCRYPT_MAX_PASSWORD_BYTES = 72;
 
-function isValidPassword(password, minimumCharacters = 12) {
+function isValidPassword(password, minimumCharacters = 5) {
     return typeof password === 'string' &&
         Array.from(password).length >= minimumCharacters &&
         Buffer.byteLength(password, 'utf8') <= BCRYPT_MAX_PASSWORD_BYTES;
@@ -36,7 +36,7 @@ function createAuthService(db, secret) {
             if (!isValidPassword(password)) {
                 throw new HttpError(
                     400,
-                    'Password must be at least 12 characters and no more than 72 UTF-8 bytes.',
+                    'Password must be at least 5 characters and no more than 72 UTF-8 bytes.',
                     'INVALID_PASSWORD',
                 );
             }

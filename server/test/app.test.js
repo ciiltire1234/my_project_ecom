@@ -177,7 +177,7 @@ test('admin login accepts a username identifier', async () => {
     assert.equal(capturedLogin.username, 'ciilitire');
 });
 
-test('registration accepts a twelve-character password', async () => {
+test('registration accepts a five-character password', async () => {
     capturedRegistration = undefined;
     const response = await fetch(`${baseUrl}/api/auth/register`, {
         method: 'POST',
@@ -186,14 +186,14 @@ test('registration accepts a twelve-character password', async () => {
             name: 'Test User',
             username: 'testuser',
             email: 'test@example.com',
-            password: 'passphrase12',
+            password: 'abcde',
         }),
     });
     assert.equal(response.status, 201);
-    assert.equal(capturedRegistration.password, 'passphrase12');
+    assert.equal(capturedRegistration.password, 'abcde');
 });
 
-test('registration rejects passwords shorter than twelve characters', async () => {
+test('registration rejects passwords shorter than five characters', async () => {
     capturedRegistration = undefined;
     const response = await fetch(`${baseUrl}/api/auth/register`, {
         method: 'POST',
@@ -202,7 +202,7 @@ test('registration rejects passwords shorter than twelve characters', async () =
             name: 'Test User',
             username: 'testuser',
             email: 'test@example.com',
-            password: 'short-pass',
+            password: 'abcd',
         }),
     });
     assert.equal(response.status, 400);

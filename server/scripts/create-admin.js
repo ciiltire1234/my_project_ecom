@@ -10,7 +10,7 @@ async function createAdmin() {
     if (!username || !/^[a-z0-9._-]{3,80}$/i.test(username)) {
         throw new Error('Set ADMIN_USERNAME to a 3–80 character username.');
     }
-    if (!isValidPassword(password)) {
+    if (!isValidPassword(password, 12)) {
         throw new Error('Set ADMIN_PASSWORD to at least 12 characters and no more than 72 UTF-8 bytes.');
     }
     if (!Object.prototype.hasOwnProperty.call(process.env, 'DB_PASSWORD')) {

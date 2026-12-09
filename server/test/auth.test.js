@@ -8,9 +8,11 @@ const SECRET = 'a-private-test-secret-that-is-long-enough';
 
 test('password validation uses character count and bcrypt UTF-8 byte limit', () => {
     assert.equal(isValidPassword('correct-horse-battery'), true);
-    assert.equal(isValidPassword('short-pass'), false);
+    assert.equal(isValidPassword('abcde'), true);
+    assert.equal(isValidPassword('abcd'), false);
     assert.equal(isValidPassword('😀'.repeat(19)), false);
     assert.equal(isValidPassword('é'.repeat(36)), true);
+    assert.equal(isValidPassword('abcde', 12), false);
 });
 
 test('tokens are issued and verified with the expected claims and algorithm', async () => {
