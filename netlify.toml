@@ -1,0 +1,12 @@
+# The React/Vite storefront lives in client/, not at the repository root.
+[build]
+  base = "client"
+  # Install client dependencies (including dev deps like vite) before building.
+  command = "npm install --include=dev && npm run build"
+  publish = "dist"
+
+# Single-page app: let React Router handle deep links like /products or /admin.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
