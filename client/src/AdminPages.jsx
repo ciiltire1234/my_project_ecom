@@ -325,7 +325,10 @@ function ProductEditor({ id, initialProduct }) {
         quantity: String(initialProduct.quantity ?? 0),
         product_image: initialProduct.product_image,
     } : EMPTY_PRODUCT);
-    const [sizes, setSizes] = useState(() => initialProduct ? productSizes(initialProduct) : []);
+    const [size, setSize] = useState(() => {
+        const existingSizes = initialProduct ? productSizes(initialProduct) : [];
+        return existingSizes.length ? existingSizes[0] : '';
+    });
     const [message, setMessage] = useState('');
     const [busy, setBusy] = useState(false);
     const [imageFile, setImageFile] = useState(null);
@@ -360,7 +363,7 @@ function ProductEditor({ id, initialProduct }) {
                 const { data } = await API.post('/admin/product-images', upload);
                 imageFilename = data.filename;
             }
-            const product = { ...form, product_image: imageFilename, size: sizes.join(', ') };
+            const product = { ...form, product_image: imageFilename, size };
             if (id) await API.put(`/products/${id}`, product);
             else await API.post('/products', product);
             await refreshProducts();
@@ -411,13 +414,17 @@ function ProductEditor({ id, initialProduct }) {
                         <input required type="number" min="0" max="2147483647" step="1" value={form.quantity} onChange={(event) => setForm({ ...form, quantity: event.target.value })} />
                     </label>
                     <fieldset className="size-options">
-                        <legend>Available sizes</legend>
-                        {['Small', 'Medium', 'Large'].map((size) => (
-                            <label key={size}>
-                                <input type="checkbox" checked={sizes.includes(size)} onChange={(event) => setSizes(event.target.checked
-                                    ? [...sizes, size]
-                                    : sizes.filter((item) => item !== size))} />
-                                {size}
+                        <legend>Size (choose one)</legend>
+                        {['Small', 'Medium', 'Large', 'One size'].map((option) => (
+                            <label key={option}>
+                                <input
+                                    type="radio"
+                                    name="product-size"
+                                    value={option === 'One size' ? '' : option}
+                                    checked={size === (option === 'One size' ? '' : option)}
+                                    onChange={() => setSize(option === 'One size' ? '' : option)}
+                                />
+                                {option}
                             </label>
                         ))}
                     </fieldset>

@@ -378,9 +378,8 @@ function normalizeProduct(input) {
     }
     const allowedSizes = new Set(['Small', 'Medium', 'Large']);
     const sizes = rawSizes ? rawSizes.split(',').map((size) => size.trim()) : [];
-    if (sizes.length > 3 || sizes.some((size) => !allowedSizes.has(size)) ||
-        new Set(sizes).size !== sizes.length) {
-        throw new HttpError(400, 'Choose each available size from Small, Medium, and Large.', 'INVALID_SIZE');
+    if (sizes.length > 1 || sizes.some((size) => !allowedSizes.has(size))) {
+        throw new HttpError(400, 'Choose one size from Small, Medium, or Large.', 'INVALID_SIZE');
     }
     if (image.length > 255 || image !== path.basename(image) ||
         !/^[a-z0-9][a-z0-9_-]*\.(png|jpe?g|webp|gif)$/i.test(image)) {
@@ -393,7 +392,7 @@ function normalizeProduct(input) {
         product_name: productName,
         price: price.toFixed(2),
         discount: discount.toFixed(2),
-        size: sizes.length ? sizes.join(', ') : null,
+        size: sizes.length ? sizes[0] : null,
         quantity,
     };
 }

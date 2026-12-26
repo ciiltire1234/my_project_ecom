@@ -358,7 +358,7 @@ test('admins can create products using server-validated values', async () => {
             cat: 'Phones',
             price: '99.9',
             discount: '10',
-            size: '',
+            size: 'Small',
             quantity: '3',
             product_image: 'image_1.jpg',
         }),
@@ -367,7 +367,31 @@ test('admins can create products using server-validated values', async () => {
     assert.equal(insertedProduct[2], 'Test phone');
     assert.equal(insertedProduct[3], '99.90');
     assert.equal(insertedProduct[4], '10.00');
+    assert.equal(insertedProduct[5], 'Small');
     assert.equal((await response.json()).id, 42);
+});
+
+test('admins cannot create products with multiple sizes', async () => {
+    insertedProduct = undefined;
+    const response = await fetch(`${baseUrl}/api/products`, {
+        method: 'POST',
+        headers: {
+            'content-type': 'application/json',
+            authorization: 'Bearer admin-test-token',
+        },
+        body: JSON.stringify({
+            product_name: 'Test shirt',
+            cat: 'Clothing',
+            price: 99,
+            discount: 0,
+            size: 'Small, Large',
+            quantity: 3,
+            product_image: 'image_1.jpg',
+        }),
+    });
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).code, 'INVALID_SIZE');
+    assert.equal(insertedProduct, undefined);
 });
 
 test('admin product endpoint rejects unsafe image paths', async () => {
