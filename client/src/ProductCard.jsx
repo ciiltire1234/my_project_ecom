@@ -3,10 +3,10 @@ import { formatMoney, mediaUrl, productSizes, unitPrice } from './store-utils';
 
 function ProductCard({ product, addToCart }) {
     const sizes = productSizes(product);
-    const [sizeChoice, setSizeChoice] = useState('');
-    const selectedSize = sizes.includes(sizeChoice) ? sizeChoice : sizes[0] || '';
     const [message, setMessage] = useState('');
     const available = Number(product.quantity) > 0;
+    const selectedSize = sizes[0] || '';
+    const canOrder = available && Boolean(selectedSize);
     const discounted = Number(product.discount) > 0;
 
     function handleAdd() {
@@ -32,22 +32,12 @@ function ProductCard({ product, addToCart }) {
                     <strong>{formatMoney(unitPrice(product))}</strong>
                     {discounted && <del>{formatMoney(Number(product.price))}</del>}
                 </div>
-                <p className="product-sizes">
-                    Sizes: {sizes.length ? sizes.join(', ') : 'One size'}
+                <p className="product-sizes">{sizes.length ? `Sizes: ${selectedSize}` : 'Size not set'}</p>
+                <p className={canOrder ? 'stock-status' : 'stock-status sold-out'}>
+                    {!available ? 'Sold Out' : canOrder ? `Available · ${product.quantity} in stock` : 'Size not set'}
                 </p>
-                {sizes.length > 0 && (
-                    <label className="size-select">
-                        Choose a size
-                        <select value={selectedSize} onChange={(event) => setSizeChoice(event.target.value)}>
-                            {sizes.map((size) => <option key={size} value={size}>{size}</option>)}
-                        </select>
-                    </label>
-                )}
-                <p className={available ? 'stock-status' : 'stock-status sold-out'}>
-                    {available ? `Available · ${product.quantity} in stock` : 'Sold Out'}
-                </p>
-                <button className="button button-primary full-width" onClick={handleAdd} disabled={!available}>
-                    {available ? 'Add to Cart' : 'Sold Out'}
+                <button className="button button-primary full-width" onClick={handleAdd} disabled={!canOrder}>
+                    {!available ? 'Sold Out' : canOrder ? 'Add to Cart' : 'Unavailable'}
                 </button>
                 <p className="card-message" role="status">{message}</p>
             </div>

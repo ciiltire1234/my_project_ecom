@@ -378,7 +378,7 @@ function normalizeProduct(input) {
     }
     const allowedSizes = new Set(['Small', 'Medium', 'Large']);
     const sizes = rawSizes ? rawSizes.split(',').map((size) => size.trim()) : [];
-    if (sizes.length > 1 || sizes.some((size) => !allowedSizes.has(size))) {
+    if (sizes.length !== 1 || !allowedSizes.has(sizes[0])) {
         throw new HttpError(400, 'Choose one size from Small, Medium, or Large.', 'INVALID_SIZE');
     }
     if (image.length > 255 || image !== path.basename(image) ||
@@ -392,7 +392,7 @@ function normalizeProduct(input) {
         product_name: productName,
         price: price.toFixed(2),
         discount: discount.toFixed(2),
-        size: sizes.length ? sizes[0] : null,
+        size: sizes[0],
         quantity,
     };
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { formatMoney, mediaUrl, productSizes, unitPrice } from './store-utils';
+import { formatMoney, mediaUrl, unitPrice } from './store-utils';
 import { useStore } from './store-context';
 
 export function AccountPage() {
@@ -77,7 +77,6 @@ export function CartPage() {
         subtotal,
         setCartQuantity,
         removeFromCart,
-        changeCartSize,
         user,
         paymentMode,
         paymentModeLoading,
@@ -165,7 +164,6 @@ export function CartPage() {
                                     </div>
                                 );
                             }
-                            const sizes = productSizes(item.product);
                             const totalQuantity = cartRows
                                 .filter((cartItem) => cartItem.productId === item.productId)
                                 .reduce((total, cartItem) => total + cartItem.quantity, 0);
@@ -178,14 +176,7 @@ export function CartPage() {
                                         <h2>{item.product.product_name}</h2>
                                         {item.product.discount > 0 &&
                                             <p className="muted small">Discount: {Number(item.product.discount)}%</p>}
-                                        {sizes.length > 0 && (
-                                            <label className="size-select">
-                                                Size
-                                                <select value={item.size} onChange={(event) => changeCartSize(item.productId, item.size, event.target.value)}>
-                                                    {sizes.map((size) => <option key={size} value={size}>{size}</option>)}
-                                                </select>
-                                            </label>
-                                        )}
+                                        {item.size && <p className="muted small">Size: {item.size}</p>}
                                         <div className="cart-line-controls">
                                             <div className="quantity-control">
                                                 <button aria-label="Decrease quantity" onClick={() => setCartQuantity(item.productId, item.size, item.quantity - 1)}>−</button>

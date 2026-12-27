@@ -394,6 +394,28 @@ test('admins cannot create products with multiple sizes', async () => {
     assert.equal(insertedProduct, undefined);
 });
 
+test('admins must assign a size to each product', async () => {
+    insertedProduct = undefined;
+    const response = await fetch(`${baseUrl}/api/products`, {
+        method: 'POST',
+        headers: {
+            'content-type': 'application/json',
+            authorization: 'Bearer admin-test-token',
+        },
+        body: JSON.stringify({
+            product_name: 'Test shirt',
+            cat: 'Clothing',
+            price: 99,
+            discount: 0,
+            quantity: 3,
+            product_image: 'image_1.jpg',
+        }),
+    });
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).code, 'INVALID_SIZE');
+    assert.equal(insertedProduct, undefined);
+});
+
 test('admin product endpoint rejects unsafe image paths', async () => {
     const response = await fetch(`${baseUrl}/api/products`, {
         method: 'POST',
@@ -406,6 +428,7 @@ test('admin product endpoint rejects unsafe image paths', async () => {
             cat: 'Phones',
             price: 99,
             discount: 0,
+            size: 'Small',
             quantity: 3,
             product_image: '..\\image_1.jpg',
         }),

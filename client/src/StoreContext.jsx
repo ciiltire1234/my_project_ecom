@@ -173,30 +173,6 @@ export function StoreProvider({ children }) {
         ));
     }
 
-    function changeCartSize(productId, currentSize, newSize) {
-        if (currentSize === newSize) return;
-        setCart((current) => {
-            const selected = current.find((item) =>
-                item.productId === productId && item.size === currentSize,
-            );
-            if (!selected) return current;
-            const remainder = current.filter((item) =>
-                !(item.productId === productId && item.size === currentSize),
-            );
-            const target = remainder.find((item) =>
-                item.productId === productId && item.size === newSize,
-            );
-            if (target) {
-                return remainder.map((item) =>
-                    item.productId === productId && item.size === newSize
-                        ? { ...item, quantity: item.quantity + selected.quantity }
-                        : item,
-                );
-            }
-            return [...remainder, { ...selected, size: newSize }];
-        });
-    }
-
     async function placeOrder(customer) {
         const expectedTotal = Math.round(subtotal * 100) / 100;
         const { data } = await API.post('/orders', {
@@ -221,7 +197,6 @@ export function StoreProvider({ children }) {
         addToCart,
         setCartQuantity,
         removeFromCart,
-        changeCartSize,
         user,
         authLoading,
         login,

@@ -273,7 +273,7 @@ export function ManageProductsPage() {
                                 <td>{product.cat}</td>
                                 <td>{formatMoney(Number(product.price))}</td>
                                 <td>{Number(product.discount) || 0}%</td>
-                                <td>{product.size || 'One size'}</td>
+                                <td>{product.size || 'Not set'}</td>
                                 <td>{product.quantity}</td>
                                 <td>{Number(product.quantity) > 0 ? 'Available' : 'Sold Out'}</td>
                                 <td>
@@ -415,14 +415,15 @@ function ProductEditor({ id, initialProduct }) {
                     </label>
                     <fieldset className="size-options">
                         <legend>Size (choose one)</legend>
-                        {['Small', 'Medium', 'Large', 'One size'].map((option) => (
+                        {['Small', 'Medium', 'Large'].map((option) => (
                             <label key={option}>
                                 <input
                                     type="radio"
                                     name="product-size"
-                                    value={option === 'One size' ? '' : option}
-                                    checked={size === (option === 'One size' ? '' : option)}
-                                    onChange={() => setSize(option === 'One size' ? '' : option)}
+                                    value={option}
+                                    checked={size === option}
+                                    required
+                                    onChange={() => setSize(option)}
                                 />
                                 {option}
                             </label>
