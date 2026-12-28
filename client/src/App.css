@@ -366,16 +366,6 @@
   font-size: 0.75rem;
 }
 
-.size-select {
-  display: grid;
-  gap: 5px;
-  margin: 10px 0;
-  color: #526258;
-  font-size: 0.74rem;
-  font-weight: 700;
-}
-
-.size-select select,
 .stack-form input,
 .admin-product-form input,
 .stack-form select {

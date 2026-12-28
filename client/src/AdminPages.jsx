@@ -414,7 +414,7 @@ function ProductEditor({ id, initialProduct }) {
                         <input required type="number" min="0" max="2147483647" step="1" value={form.quantity} onChange={(event) => setForm({ ...form, quantity: event.target.value })} />
                     </label>
                     <fieldset className="size-options">
-                        <legend>Size (choose one)</legend>
+                        <legend>Size</legend>
                         {['Small', 'Medium', 'Large'].map((option) => (
                             <label key={option}>
                                 <input
